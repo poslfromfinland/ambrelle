@@ -4,8 +4,14 @@ const path = require("path");
 const { WebSocketServer } = require("ws");
 
 const app = express();
-app.use(express.static(path.join(__dirname, "public")));
-app.get("/host", (req, res) => res.sendFile(path.join(__dirname, "public", "host.html")));
+// pages can live in ./public or right next to server.js
+const fs = require("fs");
+const page = n => {
+  const a = path.join(__dirname, "public", n);
+  return fs.existsSync(a) ? a : path.join(__dirname, n);
+};
+app.get(["/", "/index.html"], (req, res) => res.sendFile(page("index.html")));
+app.get(["/host", "/host.html"], (req, res) => res.sendFile(page("host.html")));
 const server = http.createServer(app);
 const wss = new WebSocketServer({ server, path: "/ws" });
 
